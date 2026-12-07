@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NearYet — wake up before your stop (Android)</title>
+  <meta name="description" content="NearYet is a free, private, battery-friendly destination alarm for Android. Pick a stop, put your phone away, and NearYet rings when you get close.">
+  <meta name="theme-color" content="#2F6BFF">
+  <meta property="og:title" content="NearYet — wake up before your stop">
+  <meta property="og:description" content="A free, private, battery-first arrival alarm for Android. No account, no tracking, works offline.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved or system theme before paint, so there is no flash.
+    (function () {
+      try {
+        var t = localStorage.getItem('nearyet-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.add('js');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ============ Icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M6 10v4M9 10v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 64 64"><g stroke="none"><rect width="64" height="64" rx="16" fill="url(#logo-g)"/><circle cx="32" cy="40" r="17" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><circle cx="32" cy="40" r="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><path d="M32 12c-7.2 0-13 5.6-13 12.6C19 33.8 32 44 32 44s13-10.2 13-19.4C45 17.6 39.2 12 32 12z" fill="#fff"/><circle cx="32" cy="24.5" r="5" fill="#2F6BFF"/></g></symbol>
+    <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<!-- ============ Android-only ribbon ============ -->
+<div class="ribbon" role="note">
+  <svg class="ico"><use href="#i-android"/></svg>
+  <span><strong>Android only</strong><span class="ribbon-long"> — NearYet is built for Android phones</span> · Free · Open source · No account</span>
+</div>
+
+<!-- ============ Header ============ -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="NearYet home">
+      <svg class="brand-logo"><use href="#i-logo"/></svg>
+      <span>NearYet</span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+      <div class="nav-mobile-actions">
+        <a class="btn btn-primary btn-block" href="https://github.com/Sarthak11853/Destination-Reaching-Call/releases/latest/download/NearYet.apk" data-download>
+          <svg class="ico"><use href="#i-download"/></svg> Download for Android
+        </a>
+        <a class="btn btn-ghost btn-block" href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener">
+          <svg class="ico"><use href="#i-github"/></svg> GitHub repository
+        </a>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-btn hide-sm" href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener" aria-label="NearYet on GitHub" title="GitHub repository">
+        <svg class="ico"><use href="#i-github"/></svg>
+      </a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch colour theme" title="Light / dark">
+        <svg class="ico theme-sun"><use href="#i-sun"/></svg>
+        <svg class="ico theme-moon"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm hide-sm" href="#download">
+        <svg class="ico"><use href="#i-download"/></svg> Get the app
+      </a>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg class="ico ico-menu"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="chip-row">
+        <span class="pill pill-android"><svg class="ico"><use href="#i-android"/></svg> Android only</span>
+        <span class="pill">Free &amp; open source</span>
+        <span class="pill">No account</span>
+      </div>
+      <h1>Rest your eyes.<br><span class="grad">We’ll wake you at your stop.</span></h1>
+      <p class="lead">NearYet is a destination alarm for Android. Pick where you’re going, choose how close you want to be warned, and put your phone in your pocket. It rings when you get there — screen locked, another app open, even offline.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Sarthak11853/Destination-Reaching-Call/releases/latest/download/NearYet.apk" data-download>
+          <svg class="ico"><use href="#i-android"/></svg>
+          <span><small>Download the APK</small>Get NearYet for Android</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener">
+          <svg class="ico"><use href="#i-github"/></svg>
+          <span><small>Open source</small>View on GitHub</span>
+        </a>
+      </div>
+      <p class="device-hint" id="deviceHint" aria-live="polite"></p>
+    </div>
+
+    <!-- Interactive phone: a simulated journey -->
+    <div class="hero-phone reveal">
+      <div class="phone" id="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="status-bar"><span id="phoneClock">9:41</span><span class="sb-icons"><i></i><i></i><i></i></span></div>
+          <div class="app-bar">
+            <svg class="app-logo"><use href="#i-logo"/></svg>
+            <span>NearYet</span>
+            <span class="app-bar-badge" id="simBadge">Watching</span>
+          </div>
+
+          <svg class="sim-map" id="simMap" viewBox="0 0 300 330" aria-label="Simulated journey map" role="img">
+            <defs>
+              <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M30 0H0V30" fill="none" class="map-grid"/>
+              </pattern>
+            </defs>
+            <rect width="300" height="330" fill="url(#grid)"/>
+            <path class="map-water" d="M-10 250 C 60 220, 90 300, 170 280 S 260 230, 320 260 L320 340 L-10 340 Z"/>
+            <path class="map-park" d="M190 40 h70 a12 12 0 0 1 12 12 v40 a12 12 0 0 1 -12 12 h-70 a12 12 0 0 1 -12 -12 v-40 a12 12 0 0 1 12 -12z"/>
+            <path class="map-road" d="M0 120 H300 M110 0 V330 M0 200 C80 190 160 210 300 170"/>
+            <path class="map-route-bg" d="M40 305 C 70 240, 40 185, 110 168 S 195 150, 200 96"/>
+            <path class="map-route" id="simRoute" d="M40 305 C 70 240, 40 185, 110 168 S 195 150, 200 96"/>
+            <circle class="ring-early" id="ringEarly" cx="200" cy="96" r="78"/>
+            <circle class="ring-main" id="ringMain" cx="200" cy="96" r="44"/>
+            <g class="dest-pin" transform="translate(200 96)">
+              <path d="M0 -2 c-7 0 -12 5 -12 11.5 C-12 18 0 26 0 26 s12 -8 12 -16.5 C12 3 7 -2 0 -2z" transform="translate(0 -26)"/>
+              <circle cx="0" cy="-16.5" r="4.2" class="dest-dot"/>
+            </g>
+            <g id="simBus">
+              <circle r="13" class="me-halo"/>
+              <circle r="6.5" class="me-dot"/>
+            </g>
+          </svg>
+
+          <div class="sim-card">
+            <div class="sim-row">
+              <div>
+                <div class="sim-title">Central Station</div>
+                <div class="sim-sub">🚌 Bus · rings at <b>1.2 km</b></div>
+              </div>
+              <div class="sim-dist"><span id="simDist">8.4</span><small> km</small></div>
+            </div>
+            <div class="sim-bar"><span id="simBar"></span></div>
+            <div class="sim-stage" id="simStage"><span class="dot"></span> Asleep — the OS geofence is watching</div>
+          </div>
+
+          <div class="sim-toast" id="simToast">🔔 Early warning — about 3 min to go</div>
+
+          <div class="alarm-screen" id="alarmScreen" aria-hidden="true">
+            <div class="alarm-rings"><span></span><span></span><span></span>
+              <svg class="alarm-bell"><use href="#i-bell"/></svg>
+            </div>
+            <div class="alarm-kicker">Wake up — you’re nearly there</div>
+            <div class="alarm-place">Central Station</div>
+            <div class="alarm-dist" id="alarmDist">1.1 km away</div>
+            <div class="alarm-actions">
+              <button type="button" class="a-btn a-primary" id="btnAwake">I’m awake</button>
+              <button type="button" class="a-btn" id="btnSnooze">Snooze until closer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-controls">
+        <button type="button" class="mini-btn" id="simToggle" aria-label="Pause simulation"><svg class="ico"><use href="#i-pause"/></svg></button>
+        <span>Live demo — tap the alarm buttons</span>
+        <button type="button" class="mini-btn" id="simRestart" aria-label="Restart simulation"><svg class="ico"><use href="#i-repeat"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <ul class="stats reveal">
+      <li><b data-count="0">0</b><span>accounts, servers or trackers</span></li>
+      <li><b>100 m–20 km</b><span>alarm radius, drawn on a map</span></li>
+      <li><b data-count="6">6</b><span>travel modes tune the alarm</span></li>
+      <li><b data-count="6">6</b><span>alarms can run at once</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ Features ============ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Features</span>
+      <h2>Everything a travel alarm should do — and nothing it shouldn’t.</h2>
+      <p>Tap a card to read more. Filter by what matters to you.</p>
+    </div>
+
+    <div class="filters reveal" role="tablist" aria-label="Filter features">
+      <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="filter" data-filter="plan" role="tab" aria-selected="false">Planning</button>
+      <button class="filter" data-filter="alert" role="tab" aria-selected="false">Alerts</button>
+      <button class="filter" data-filter="trust" role="tab" aria-selected="false">Reliability</button>
+      <button class="filter" data-filter="private" role="tab" aria-selected="false">Privacy &amp; battery</button>
+    </div>
+
+    <div class="feature-grid" id="featureGrid">
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-blue"><svg class="ico"><use href="#i-search"/></svg></div>
+        <h3>Find any destination</h3>
+        <p>Search places, drop or drag a pin, or paste coordinates.</p>
+        <div class="f-more"><p>Search uses OpenStreetMap (Photon). You can also paste decimal or DMS coordinates, <code>geo:</code> links, or Google Maps links — full links are read offline, short links are resolved with a single request.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-teal"><svg class="ico"><use href="#i-target"/></svg></div>
+        <h3>Smart radius</h3>
+        <p>From 100 m to 20 km, drawn right on the map.</p>
+        <div class="f-more"><p>Tell NearYet how many minutes of warning you want. It works out the radius from your travel mode, observed speed and GPS accuracy — or set it yourself on a log-scale slider. <a href="#try">Try it below →</a></p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-violet"><span class="emoji">🚆</span></div>
+        <h3>Six travel modes</h3>
+        <p>Walk, bicycle, car, bus, metro and train.</p>
+        <div class="f-more"><p>Each mode has its own typical and top speed. They tune the smart radius, how early precise tracking starts, and filter out GPS fixes that would be physically impossible.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="alert" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-amber"><svg class="ico"><use href="#i-bell"/></svg></div>
+        <h3>Alarms that actually wake you</h3>
+        <p>Full-screen alarm, 3 sounds, 4 vibration patterns.</p>
+        <div class="f-more"><p><b>Sleep mode</b> keeps repeating until you respond. Alerts use the Android alarm audio stream, so alarm volume applies — not ringer volume. <a href="#sound">Hear the sounds →</a></p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="alert" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-blue"><svg class="ico"><use href="#i-layers"/></svg></div>
+        <h3>Gentle early warning</h3>
+        <p>An optional soft chime a few minutes before the main alarm.</p>
+        <div class="f-more"><p>Dual-stage alerts let you gather your things calmly: a gentle chime first, then the main alarm when you cross your chosen radius.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="alert" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-rose"><svg class="ico"><use href="#i-clock"/></svg></div>
+        <h3>Snooze, your way</h3>
+        <p>Snooze for 1–10 minutes, or “until closer”.</p>
+        <div class="f-more"><p>“Until closer” halves the remaining distance and rings again there. You can also pause, resume, edit or cancel any alarm at any time.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-teal"><svg class="ico"><use href="#i-repeat"/></svg></div>
+        <h3>Recurring commutes</h3>
+        <p>Pick weekdays and an optional time window.</p>
+        <div class="f-more"><p>Overnight windows are supported. A recurring alarm rings at most once a day and re-arms after you leave the area. Up to 6 alarms can run at once; one-off alarms switch off after you arrive.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-amber"><svg class="ico"><use href="#i-zap"/></svg></div>
+        <h3>One-tap quick alarm</h3>
+        <p>Start a saved place straight from the Home screen.</p>
+        <div class="f-more"><p>Saved places remember their radius and travel mode, so your daily stop is one tap away. Rename or delete favourites any time.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="plan" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-violet"><svg class="ico"><use href="#i-history"/></svg></div>
+        <h3>Places &amp; history</h3>
+        <p>History grouped by day, with “set again”.</p>
+        <div class="f-more"><p>A capped, on-device history shows past trips by day. One tap sets the same alarm again.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="trust" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-green"><svg class="ico"><use href="#i-check"/></svg></div>
+        <h3>Readiness check</h3>
+        <p>Shows exactly what could stop an alarm on <em>your</em> phone.</p>
+        <div class="f-more"><p>Checks location services, background and precise location, notifications, exact alarms, battery optimisation and battery saver — with a button to fix each one.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="trust" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-rose"><svg class="ico"><use href="#i-alert"/></svg></div>
+        <h3>Honest safety warnings</h3>
+        <p>Signal loss, low accuracy and “already inside” alerts.</p>
+        <div class="f-more"><p>NearYet warns you when GPS is lost (tunnels, underground), when accuracy is poor, and when you set an alarm while already inside the radius.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="trust" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-amber"><svg class="ico"><use href="#i-volume"/></svg></div>
+        <h3>Test alarm</h3>
+        <p>Hear the sound and feel the vibration before you trust it.</p>
+        <div class="f-more"><p>One tap plays your chosen sound and vibration pattern, so there are no surprises on a sleepy night bus.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="private" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-green"><svg class="ico"><use href="#i-battery"/></svg></div>
+        <h3>Battery first</h3>
+        <p>Sleeps while you’re far away. GPS only at the very end.</p>
+        <div class="f-more"><p>Far from your stop, Android watches a geofence and NearYet’s code doesn’t run at all. Location updates start only near the destination, and GPS only in the last minute or so. <a href="#how">See how →</a></p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="private" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-blue"><svg class="ico"><use href="#i-shield"/></svg></div>
+        <h3>Private by design</h3>
+        <p>No account, no server, no analytics.</p>
+        <div class="f-more"><p>Your location is never uploaded or stored as a trail. Only destinations, saved places and a short history live on your phone. <em>Settings → Delete all data</em> wipes everything.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="private" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-teal"><svg class="ico"><use href="#i-cloud-off"/></svg></div>
+        <h3>Works offline</h3>
+        <p>Once set, no signal needed.</p>
+        <div class="f-more"><p>Geofencing, alarm logic, sounds and storage are all on-device. The internet is used only for map tiles and place search.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+
+      <article class="feature reveal" data-cat="private" tabindex="0" role="button" aria-expanded="false">
+        <div class="f-icon c-violet"><svg class="ico"><use href="#i-moon"/></svg></div>
+        <h3>Calm, accessible design</h3>
+        <p>Light, dark or system theme. Metric or imperial.</p>
+        <div class="f-more"><p>Accessible labels, gentle haptics and a clean, minimal interface that’s easy to read when you’re half asleep.</p></div>
+        <span class="f-toggle" aria-hidden="true">+</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ How it works ============ -->
+<section class="section section-alt" id="how">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps for you. Three quiet stages for your battery.</h2>
+    </div>
+
+    <ol class="steps reveal">
+      <li><span class="step-n">1</span><div><h3>Pick your stop</h3><p>Search, paste a link, or drop a pin on the map.</p></div></li>
+      <li><span class="step-n">2</span><div><h3>Choose your warning</h3><p>Minutes or metres, travel mode, sound and vibration.</p></div></li>
+      <li><span class="step-n">3</span><div><h3>Pocket your phone</h3><p>Lock it, open another app, nap. NearYet rings on arrival.</p></div></li>
+    </ol>
+
+    <div class="journey card reveal">
+      <div class="journey-head">
+        <div>
+          <h3>Drag the bus towards your stop</h3>
+          <p class="muted">See what NearYet does — and how much battery it spends — at each distance.</p>
+        </div>
+        <div class="journey-readout"><span id="jDist">12.0</span> km<small>to go</small></div>
+      </div>
+
+      <div class="track" id="track">
+        <div class="zone z-sleep"><span>Asleep</span></div>
+        <div class="zone z-approach"><span>Approach</span></div>
+        <div class="zone z-gps"><span>GPS</span></div>
+        <div class="zone z-ring"><span>🔔</span></div>
+        <div class="track-dest"><svg class="ico"><use href="#i-pin"/></svg></div>
+        <div class="track-bus" id="trackBus" aria-hidden="true">🚌</div>
+      </div>
+      <input type="range" id="jRange" min="0" max="1000" value="0" class="range journey-range" aria-label="Distance travelled towards the destination">
+
+      <div class="journey-info">
+        <div class="j-stage" id="jStage">
+          <div class="j-badge" id="jBadge">Stage 1</div>
+          <h4 id="jTitle">Asleep — Android watches a geofence</h4>
+          <p id="jText">NearYet’s code isn’t running at all. Android checks a large geofence using cell and Wi-Fi signals it already has.</p>
+        </div>
+        <div class="j-battery">
+          <div class="battery" aria-hidden="true"><span id="jBatt"></span></div>
+          <div><b id="jBattLabel">Almost zero</b><small>extra battery use</small></div>
+        </div>
+      </div>
+      <p class="tiny muted">Illustration for a bus trip with a 1.2 km alarm radius. Real distances adapt to your travel mode and radius.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Try it: smart radius ============ -->
+<section class="section" id="try">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Try it</span>
+      <h2>How early should it ring?</h2>
+      <p>This is the same smart-radius maths the app uses: distance covered during your warning time, plus a safety buffer for GPS.</p>
+    </div>
+
+    <div class="playground card reveal">
+      <div class="pg-controls">
+        <div class="field">
+          <label>Travel mode</label>
+          <div class="modes" id="modes" role="radiogroup" aria-label="Travel mode">
+            <button type="button" class="mode" data-mode="walk" role="radio" aria-checked="false"><span>🚶</span>Walk</button>
+            <button type="button" class="mode" data-mode="bicycle" role="radio" aria-checked="false"><span>🚲</span>Bicycle</button>
+            <button type="button" class="mode" data-mode="car" role="radio" aria-checked="false"><span>🚗</span>Car</button>
+            <button type="button" class="mode is-active" data-mode="bus" role="radio" aria-checked="true"><span>🚌</span>Bus</button>
+            <button type="button" class="mode" data-mode="metro" role="radio" aria-checked="false"><span>🚇</span>Metro</button>
+            <button type="button" class="mode" data-mode="train" role="radio" aria-checked="false"><span>🚆</span>Train</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="minutes">Warn me <b id="minutesOut">3 min</b> before I arrive</label>
+          <input type="range" class="range" id="minutes" min="1" max="15" step="1" value="3">
+          <div class="range-scale"><span>1 min</span><span>15 min</span></div>
+        </div>
+
+        <div class="field switch-field">
+          <label class="switch">
+            <input type="checkbox" id="earlyToggle" checked>
+            <span class="switch-ui"></span>
+            <span>Early warning chime <b id="earlyOut">2 min</b> sooner</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="manual">Or set the radius yourself: <b id="manualOut">—</b></label>
+          <input type="range" class="range" id="manual" min="0" max="1000" step="1" value="500">
+          <div class="range-scale"><span>100 m</span><span>1 km</span><span>20 km</span></div>
+        </div>
+      </div>
+
+      <div class="pg-visual">
+        <svg viewBox="0 0 320 320" class="pg-map" id="pgMap" role="img" aria-label="Alarm radius preview">
+          <defs>
+            <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" class="map-grid"/></pattern>
+            <radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--primary)" stop-opacity=".22"/><stop offset="1" stop-color="var(--primary)" stop-opacity=".06"/></radialGradient>
+          </defs>
+          <rect width="320" height="320" rx="20" fill="url(#grid2)"/>
+          <circle cx="160" cy="160" r="120" class="pg-early" id="pgEarly"/>
+          <circle cx="160" cy="160" r="70" class="pg-main" id="pgMain" fill="url(#rg)"/>
+          <g transform="translate(160 160)" class="dest-pin">
+            <path d="M0 -2 c-7 0 -12 5 -12 11.5 C-12 18 0 26 0 26 s12 -8 12 -16.5 C12 3 7 -2 0 -2z" transform="translate(0 -26)"/>
+            <circle cx="0" cy="-16.5" r="4.2" class="dest-dot"/>
+          </g>
+          <text x="160" y="306" text-anchor="middle" class="pg-scale" id="pgScale">Scale adapts to the radius</text>
+        </svg>
+        <div class="pg-result">
+          <div class="pg-big"><span id="radiusOut">1.3</span><small id="radiusUnit">km</small></div>
+          <p id="radiusText">Rings about 3 minutes before your stop at a typical bus speed of 25 km/h.</p>
+          <div class="legend"><span class="lg lg-main"></span>Main alarm <span class="lg lg-early"></span><span id="earlyLegend">Early chime</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Sound tester ============ -->
+<section class="section section-alt" id="sound">
+  <div class="container sound-grid">
+    <div class="reveal">
+      <span class="eyebrow">Test alarm</span>
+      <h2>Pick a sound. Feel the buzz.</h2>
+      <p class="lead-sm">NearYet ships three alarm tones and four vibration patterns. Try them here — on an Android phone your device will really vibrate.</p>
+      <p class="tiny muted">Web previews are approximations of the in-app tones.</p>
+    </div>
+
+    <div class="card sound-card reveal">
+      <div class="field">
+        <label>Sound</label>
+        <div class="seg" id="soundSeg">
+          <button type="button" class="seg-btn is-active" data-sound="beacon">Beacon</button>
+          <button type="button" class="seg-btn" data-sound="chime">Chime</button>
+          <button type="button" class="seg-btn" data-sound="pulse">Pulse (loud)</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Vibration</label>
+        <div class="seg" id="vibeSeg">
+          <button type="button" class="seg-btn is-active" data-vibe="standard">Standard</button>
+          <button type="button" class="seg-btn" data-vibe="strong">Strong</button>
+          <button type="button" class="seg-btn" data-vibe="gentle">Gentle</button>
+          <button type="button" class="seg-btn" data-vibe="off">Off</button>
+        </div>
+      </div>
+      <div class="test-row">
+        <div class="mini-phone" id="miniPhone" aria-hidden="true">
+          <svg class="ico"><use href="#i-bell"/></svg>
+          <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" id="testAlarm">
+          <svg class="ico"><use href="#i-play"/></svg> <span>Test alarm</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Privacy ============ -->
+<section class="section" id="privacy">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Privacy</span>
+      <h2>Your trips stay on your phone.</h2>
+    </div>
+    <div class="privacy-grid">
+      <div class="p-card reveal"><span class="p-num">0</span><h3>Accounts</h3><p>Nothing to sign up for. Open it and set an alarm.</p></div>
+      <div class="p-card reveal"><span class="p-num">0</span><h3>Servers</h3><p>NearYet has no backend. Nothing is uploaded.</p></div>
+      <div class="p-card reveal"><span class="p-num">0</span><h3>Analytics</h3><p>No trackers, no ads, no location trail.</p></div>
+      <div class="p-card reveal"><span class="p-num">1</span><h3>Tap to erase</h3><p><em>Settings → Delete all data</em> removes everything.</p></div>
+    </div>
+    <details class="perm reveal">
+      <summary><span>Which permissions does NearYet ask for — and why?</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="perm-body">
+        <ul class="perm-list">
+          <li><b>Location — all the time</b><span>Geofences and near-destination tracking while the phone is locked. Asked only after an in-app explanation.</span></li>
+          <li><b>Notifications</b><span>The arrival alarm itself.</span></li>
+          <li><b>Foreground service (location)</b><span>Required by Android for background location; shows “Watching your approach to …” only near the destination.</span></li>
+          <li><b>Exact alarms</b><span>Precise timing for snooze and sleep-mode repeats (Android 12+).</span></li>
+          <li><b>Boot completed</b><span>Restores your alarms after the phone restarts.</span></li>
+          <li><b>Vibrate</b><span>Vibration patterns.</span></li>
+        </ul>
+        <p class="tiny muted">Explicitly blocked: microphone, screen overlay, storage and media playback service.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ Download ============ -->
+<section class="section download" id="download">
+  <div class="container">
+    <div class="download-card reveal">
+      <div class="dl-left">
+        <span class="pill pill-android pill-light"><svg class="ico"><use href="#i-android"/></svg> Android only</span>
+        <h2>Get NearYet for Android</h2>
+        <p>Free and open source. Download the APK directly, or browse and build the code yourself on GitHub.</p>
+        <div class="platform-note" id="platformNote" role="status"></div>
+        <div class="cta-row">
+          <a class="btn btn-white btn-lg" href="https://github.com/Sarthak11853/Destination-Reaching-Call/releases/latest/download/NearYet.apk" data-download>
+            <svg class="ico"><use href="#i-download"/></svg>
+            <span><small>Direct download</small>NearYet.apk</span>
+          </a>
+          <a class="btn btn-outline-white btn-lg" href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener">
+            <svg class="ico"><use href="#i-github"/></svg>
+            <span><small>Source code</small>GitHub repository</span>
+          </a>
+        </div>
+        <div class="dl-links">
+          <button type="button" class="link-btn" id="copyLink"><svg class="ico"><use href="#i-copy"/></svg> Copy download link</button>
+          <a class="link-btn" href="https://github.com/Sarthak11853/Destination-Reaching-Call/releases" target="_blank" rel="noopener">All releases</a>
+        </div>
+        <ul class="req">
+          <li><svg class="ico"><use href="#i-phone"/></svg> Android phone (not available for iPhone or iPad)</li>
+          <li><svg class="ico"><use href="#i-pin"/></svg> Location set to “Allow all the time”</li>
+          <li><svg class="ico"><use href="#i-cloud-off"/></svg> Internet only for maps and search</li>
+        </ul>
+      </div>
+
+      <div class="dl-right">
+        <h3>Install in four steps</h3>
+        <ol class="install" id="install">
+          <li class="is-open"><button type="button"><span class="i-n">1</span>Download the APK</button><p>Tap <b>Download</b> above on your Android phone. If you’re on a computer, use <b>Copy download link</b> and open it on your phone.</p></li>
+          <li><button type="button"><span class="i-n">2</span>Allow the install</button><p>Open the file. If Android asks, allow <b>Install unknown apps</b> for your browser or file manager, then tap <b>Install</b>.</p></li>
+          <li><button type="button"><span class="i-n">3</span>Grant location “all the time”</button><p>NearYet explains why first. Background location is what lets it ring while your screen is locked.</p></li>
+          <li><button type="button"><span class="i-n">4</span>Run the readiness check</button><p>Fix anything it flags — especially battery optimisation — then press <b>Test alarm</b>. You’re ready to nap.</p></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section section-alt" id="faq">
+  <div class="container narrow">
+    <div class="section-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Good questions</h2>
+    </div>
+    <div class="faq reveal" id="faqList">
+      <details>
+        <summary><span>Is NearYet available on iPhone?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>No — NearYet is <b>Android only</b> right now. You can install it on any modern Android phone from the APK above.</p></div>
+      </details>
+      <details>
+        <summary><span>Is it really free?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>Yes. No ads, no subscriptions, no account. The full source code is on <a href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener">GitHub</a>.</p></div>
+      </details>
+      <details>
+        <summary><span>Will it drain my battery?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>Very little. While you’re far away, Android’s own geofencing watches for you and NearYet doesn’t run. Location updates start only near your stop, and GPS only for the last minute or so.</p></div>
+      </details>
+      <details>
+        <summary><span>Does it work without internet?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>Yes. Once an alarm is set, everything happens on the phone. You only need a connection to load the map and search for places.</p></div>
+      </details>
+      <details>
+        <summary><span>Will it ring if my phone is on silent?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>Arrival alerts use Android’s <b>alarm</b> volume, not the ringer. NearYet asks to bypass Do Not Disturb, which Android applies if you enable it for the alarm channel. Nothing can sound with the alarm volume at zero — use <b>Test alarm</b> before you rely on it.</p></div>
+      </details>
+      <details>
+        <summary><span>What could stop the alarm from ringing?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>A <b>force stop</b> in Android settings, location turned off, or an aggressive battery manager on some brands (e.g. Xiaomi, Huawei, OPPO). Swiping NearYet away from recent apps is fine. The in-app readiness check tells you what to fix, and <a href="https://dontkillmyapp.com" target="_blank" rel="noopener">dontkillmyapp.com</a> has per-brand tips.</p></div>
+      </details>
+      <details>
+        <summary><span>What happens in tunnels or underground?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>If the GPS signal is lost near your stop, NearYet shows a signal-loss warning so you aren’t caught out. For metro trips, a slightly bigger radius helps.</p></div>
+      </details>
+      <details>
+        <summary><span>Why install an APK instead of the Play Store?</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="faq-body"><p>NearYet is distributed directly from its GitHub releases. You get the same app, built from the open-source code you can read yourself.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="#top"><svg class="brand-logo"><use href="#i-logo"/></svg><span>NearYet</span></a>
+      <p class="muted">Wake up before your stop. A calm, private destination alarm for Android.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/Sarthak11853/Destination-Reaching-Call/releases/latest/download/NearYet.apk" data-download><svg class="ico"><use href="#i-download"/></svg> Download APK</a>
+      <a href="https://github.com/Sarthak11853/Destination-Reaching-Call" target="_blank" rel="noopener"><svg class="ico"><use href="#i-github"/></svg> GitHub</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span><svg class="ico"><use href="#i-android"/></svg> Available for Android only</span>
+    <span>Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · OpenFreeMap · Photon by komoot</span>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="toTop" aria-label="Back to top"><svg class="ico"><use href="#i-arrow-up"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

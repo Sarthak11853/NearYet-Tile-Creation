@@ -43,7 +43,7 @@
   function applyTheme(t) {
     root.setAttribute('data-theme', t);
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0A0F1C' : '#2F6BFF');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#16141F' : '#F6F4FB');
   }
   applyTheme(root.getAttribute('data-theme') || 'light');
   $('#themeToggle').addEventListener('click', function () {
@@ -207,7 +207,17 @@
       ringMain: $('#ringMain'), phone: $('#phone'), toggle: $('#simToggle')
     };
 
-    var p = 0, last = null, running = true, visible = true, raf = null;
+    var p = 0, last = null, running = true, visible = true, raf = null, offline = false;
+    var netBtn = $('#simNet');
+    netBtn.addEventListener('click', function () {
+      offline = !offline;
+      netBtn.setAttribute('aria-pressed', String(offline));
+      netBtn.classList.toggle('is-off', offline);
+      netBtn.innerHTML = '<svg class="ico"><use href="#i-wifi' + (offline ? '-off' : '') + '"/></svg><span>' + (offline ? 'Offline' : 'Online') + '</span>';
+      $('#simNotif span').textContent = offline ? 'No internet — still following your trip with GPS' : 'Following your trip to Central Station';
+      if (state === 'travel' && trigger === MAIN_PX) updateStage(render().dpx);
+      toast(offline ? 'Offline: NearYet keeps tracking with GPS — no need to reopen the app.' : 'Back online: low-power Wi-Fi/cell positions again.');
+    });
     var state = 'travel';          // travel | alarm | arrived
     var trigger = MAIN_PX, earlyShown = false, autoTimer = null, shakeTimer = null;
     var startPx = Math.hypot(40 - DEST.x, 305 - DEST.y);
@@ -237,9 +247,9 @@
 
     function updateStage(dpx) {
       if (state !== 'travel') return;
-      if (dpx > 150) setStage('', 'Asleep — the OS geofence is watching', 'Watching');
-      else if (dpx > EARLY_PX) setStage('s2', 'Approaching — light location updates', 'Approaching', 'warn');
-      else setStage('s3', 'Final stretch — precise GPS on', 'Almost there', 'warn');
+      if (dpx > 150) setStage('', offline ? 'Offline — GPS fix every 15 s – 2 min' : 'Cruising — low-power location every 2 min', offline ? 'Offline' : 'On a trip', offline ? 'warn' : '');
+      else if (dpx > EARLY_PX) setStage('s2', offline ? 'Approaching — GPS every 30 s' : 'Approaching — Wi-Fi/cell location every 30 s', 'Approaching', 'warn');
+      else setStage('s3', 'Final minute — precise GPS on', 'Almost there', 'warn');
     }
 
     function showAlarm(m) {
@@ -387,12 +397,21 @@
     var out = { dist: $('#jDist'), badge: $('#jBadge'), title: $('#jTitle'), text: $('#jText'), batt: $('#jBatt'), battLabel: $('#jBattLabel'), stage: $('#jStage') };
     // [fraction where the zone ends, distance (km) at its start, distance at its end]
     var segs = [[0.58, 12, 5], [0.82, 5, 1.8], [0.92, 1.8, 1.2], [1, 1.2, 0]];
-    var stages = [
-      { badge: 'Stage 1 · Far away', title: 'Asleep — Android watches a geofence', text: 'NearYet’s code isn’t running at all. Android checks a large geofence using cell and Wi-Fi signals it already has.', batt: 6, label: 'Almost zero', col: 'var(--success)', bg: 'var(--success-muted)' },
-      { badge: 'Stage 2 · Getting close', title: 'Approach — light location updates', text: 'You crossed the approach ring. NearYet wakes up and follows your progress with battery-friendly location updates.', batt: 30, label: 'Low', col: 'var(--warning)', bg: 'var(--warning-muted)' },
-      { badge: 'Stage 3 · Final minute', title: 'Precise GPS for the last stretch', text: 'GPS turns on only for roughly the last minute of travel, so the alarm lands right where you asked.', batt: 62, label: 'Short burst', col: 'var(--primary)', bg: 'var(--primary-muted)' },
-      { badge: 'Arrival', title: 'Ring! Time to get off', text: 'You’re inside your radius. Full-screen alarm, your sound and vibration — repeating in sleep mode until you respond.', batt: 8, label: 'Done — GPS off', col: 'var(--danger)', bg: 'var(--danger-muted)' }
-    ];
+    var STAGES = {
+      online: [
+        { badge: 'Stage 1 · Far away', title: 'Cruise — a low-power position every 2 minutes', text: 'The location service started with your alarm and stays for the whole trip. Far away, it asks for a cheap Wi-Fi/cell position every couple of minutes.', batt: 14, label: 'Low', col: 'var(--success)', bg: 'var(--success-muted)' },
+        { badge: 'Stage 2 · Getting close', title: 'Approach — Wi-Fi/cell location every 30 s', text: 'You crossed the approach ring, so NearYet follows you more closely, still without full GPS.', batt: 32, label: 'Low–medium', col: 'var(--warning)', bg: 'var(--warning-muted)' },
+        { badge: 'Stage 3 · Final minute', title: 'Precise GPS for the last stretch', text: 'GPS (every ~5 s) turns on for roughly the last minute of travel, so the alarm lands where you asked.', batt: 62, label: 'Short burst', col: 'var(--primary)', bg: 'var(--primary-muted)' },
+        { badge: 'Arrival', title: 'Ring! Time to get off', text: 'You’re inside your radius. Full-screen alarm, your sound and vibration — repeating in sleep mode until you respond.', batt: 8, label: 'Trip over — service stops', col: 'var(--danger)', bg: 'var(--danger-muted)' }
+      ],
+      offline: [
+        { badge: 'Stage 1 · Far away, offline', title: 'Backup — a GPS fix every 15 s – 2 min', text: 'Without internet, Wi-Fi/cell positions and geofences can’t be trusted, so NearYet switches to GPS on its own — no need to open the app. Spacing depends on how fast you could reach your stop.', batt: 48, label: 'Higher (not measured)', col: 'var(--pink)', bg: 'var(--blush)' },
+        { badge: 'Stage 2 · Getting close', title: 'Approach — GPS every 30 s', text: 'Same as online, but with GPS doing the work. GPS needs a view of the sky: in a metal carriage or underground there may be no fix.', batt: 55, label: 'Medium', col: 'var(--warning)', bg: 'var(--warning-muted)' },
+        { badge: 'Stage 3 · Final minute', title: 'Precise GPS for the last stretch', text: 'Identical to online: GPS every ~5 s near your stop. If fixes stop arriving here, the signal-loss warning goes off.', batt: 62, label: 'Short burst', col: 'var(--primary)', bg: 'var(--primary-muted)' },
+        { badge: 'Arrival', title: 'Ring! Time to get off', text: 'The alarm and its sounds live on your phone, so it rings the same with or without internet.', batt: 8, label: 'Trip over — service stops', col: 'var(--danger)', bg: 'var(--danger-muted)' }
+      ]
+    };
+    var net = 'online';
     var current = -1;
 
     function update() {
@@ -408,7 +427,7 @@
       zones.forEach(function (z, zi) { z.classList.toggle('active', zi === i); });
       if (i !== current) {
         current = i;
-        var st = stages[i];
+        var st = STAGES[net][i];
         out.badge.textContent = st.badge;
         out.badge.style.color = st.col;
         out.badge.style.background = st.bg;
@@ -422,6 +441,16 @@
     }
     var userTouched = false;
     range.addEventListener('input', function () { userTouched = true; update(); });
+    $$('#jNet .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        net = b.getAttribute('data-net');
+        $$('#jNet .seg-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        $('#jZone1').textContent = net === 'online' ? 'Cruise' : 'GPS backup';
+        $('#track').classList.toggle('offline', net === 'offline');
+        current = -1;
+        update();
+      });
+    });
     update();
 
     // A gentle one-time demo drive when the section comes into view.

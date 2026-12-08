@@ -11,7 +11,7 @@ It works on phones and desktops and supports light and dark themes. Its soft lav
 - **Hero with a live demo.** A phone mockup plays a journey. It shows the early-warning chime and the full-screen alarm, and its *I'm awake* and *Snooze until closer* buttons work. An *Online/Offline* button shows how tracking changes without internet.
 - **Feature cards.** 16 features you can filter and expand.
 - **How it works.** Drag a bus towards the stop to see the tracking stages, online (cruise → approach → final-minute GPS) or offline (GPS backup every 15 s – 2 min → approach → GPS).
-- **Offline mode, honestly.** What works without internet, what can still go wrong, and a note that the new offline tracking hasn't been tested on a real phone yet.
+- **Offline mode, honestly.** What works without internet and what can still go wrong.
 - **Smart-radius playground.** It uses the app's own formula: travel-mode speed × warning minutes + a GPS buffer, with the early-warning ring.
 - **Test alarm.** Web previews of the Beacon, Chime and Loud sounds. On Android browsers the four vibration patterns really vibrate the phone.
 - **Privacy and permissions,** **Download** with install steps, and an **FAQ**.

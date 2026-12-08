@@ -563,9 +563,6 @@ details[open] .chev { transform: rotate(180deg); background: var(--primary-muted
 .off-good li::before { background: var(--success); box-shadow: 0 0 0 4px var(--mint); }
 .off-honest li::before { background: var(--warning); box-shadow: 0 0 0 4px var(--warning-muted); }
 .track.offline .z-sleep { background: var(--blush); color: var(--pink); }
-.verify-note { display: flex; gap: 14px; align-items: flex-start; margin-top: 20px; padding: 18px 22px; border-radius: var(--radius); background: var(--blush); border: 1px dashed color-mix(in srgb, var(--pink) 55%, transparent); }
-.verify-note p { margin: 0; color: var(--text); }
-.vn-ico { font-size: 1.6rem; line-height: 1; }
 
 /* softer, rounder controls */
 .btn { border-radius: 18px; }

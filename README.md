@@ -28,15 +28,15 @@ assets/favicon.svg logo / favicon
 
 ## Download link
 
-The download buttons point to:
+The download buttons open the latest Android build on Expo (EAS):
 
 ```
-https://github.com/Sarthak11853/Destination-Reaching-Call/releases/latest/download/NearYet.apk
+https://expo.dev/accounts/tj1234/projects/nearyet/builds/2f801f56-a71b-48f0-9ca3-1b6ae2bdeac1
 ```
 
-This link works once the app repo has a GitHub **Release** with an asset named exactly
-`NearYet.apk`. To use a different link, change `APK_URL` at the top of `js/main.js`.
-The `href`s in `index.html` are only a fallback for visitors who have JavaScript turned off.
+To point them at a newer build, change `APK_URL` at the top of `js/main.js`, and the
+matching `href`s in `index.html` (those are only a fallback for visitors who have
+JavaScript turned off).
 
 ## Run locally
 

@@ -10,7 +10,8 @@
      Links (single place to change them)
      ------------------------------------------------------------------ */
   var REPO_URL = 'https://github.com/Sarthak11853/Destination-Reaching-Call';
-  var APK_URL = REPO_URL + '/releases/latest/download/NearYet.apk';
+  // Latest Android build, hosted on Expo (EAS). Its page has the Install button.
+  var APK_URL = 'https://expo.dev/accounts/tj1234/projects/nearyet/builds/2f801f56-a71b-48f0-9ca3-1b6ae2bdeac1';
 
   /* ------------------------------------------------------------------
      Helpers
@@ -158,19 +159,19 @@
     hint.innerHTML = androidIco + ' You’re on Android — tap download and you’re set.';
   } else if (isIOS) {
     hint.innerHTML = phoneIco + ' Looks like an iPhone/iPad. NearYet is Android only for now.';
-    note.innerHTML = phoneIco + '<span><b>You’re on an iPhone or iPad.</b> NearYet is available for Android only, so this APK won’t install here. Share the link with an Android phone instead.</span>';
+    note.innerHTML = phoneIco + '<span><b>You’re on an iPhone or iPad.</b> NearYet is available for Android only, so it won’t install here. Share the link with an Android phone instead.</span>';
     note.classList.add('show');
   } else {
     hint.innerHTML = phoneIco + ' On a computer? Download, or copy the link and open it on your Android phone.';
-    note.innerHTML = phoneIco + '<span><b>On a computer?</b> Copy the download link and open it on your Android phone, or transfer the APK over USB.</span>';
+    note.innerHTML = phoneIco + '<span><b>On a computer?</b> Copy the download link and open it on your Android phone.</span>';
     note.classList.add('show');
   }
 
   $$('[data-download]').forEach(function (a) {
     a.setAttribute('href', APK_URL);
     a.addEventListener('click', function () {
-      if (isIOS) toast('Heads up: NearYet runs on Android only — the APK can’t be installed on iPhone.', 4200);
-      else toast('Downloading NearYet.apk… open it to install.', 3200);
+      if (isIOS) toast('Heads up: NearYet runs on Android only — it can’t be installed on iPhone.', 4200);
+      else toast('Opening the NearYet download page — tap Install there.', 3200);
     });
   });
 
